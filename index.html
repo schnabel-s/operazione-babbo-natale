@@ -113,9 +113,12 @@ button.sn{border:0;width:100%;text-align:left;cursor:pointer;font-size:16px}
 <audio id="au" loop preload="none" src="musica/natale.mp3"></audio>
 <script>
 // ===== Einstellungen =====
-// Freischaltung: Ab dem jeweiligen Unterrichtstag sind alle Türchen bis zur angegebenen Nummer bearbeitbar.
-// ["Datum", höchste Türchen-Nummer]. Außerdem öffnet jedes Türchen am eigenen Kalendertag.
-var RELEASE = [["2026-12-03",3],["2026-12-07",9],["2026-12-10",13],["2026-12-14",16],["2026-12-17",20],["2026-12-21",23]];
+// Freischaltung (kein Vorarbeiten):
+// 1) Feste Unterrichtstage vor der Klassenarbeit: ["Datum", höchste Türchen-Nummer].
+// 2) Ab CAL_FROM (Tag der Klassenarbeit) öffnet jedes Türchen am eigenen Kalendertag (Nr. = Tag im Dezember).
+// 3) Am letzten Schultag (22.12.) sind alle Türchen bis zum Finale offen.
+var RELEASE = [["2026-12-03",3],["2026-12-07",7],["2026-12-22",24]];
+var CAL_FROM = "2026-12-10";
 // Einzelne Türchen erst ab einem Datum öffnen (Finale gemeinsam am letzten Schultag):
 var UNLOCK = {24:"2026-12-22"};
 // Reihenfolge: Ein Türchen öffnet erst, wenn das vorherige gelöst ist (im Prüfmodus egal).
@@ -409,7 +412,7 @@ function seqOk(n){return S.test||n===1||!!S.done[n-1];}
 function isOpen(n){
  var t=today();
  if(UNLOCK[n])return t>=UNLOCK[n]&&seqOk(n);
- var ok=t>="2026-12-"+pad(n);
+ var ok=t>=CAL_FROM&&t>="2026-12-"+pad(n);
  RELEASE.forEach(function(r){if(t>=r[0]&&n<=r[1])ok=true;});
  return ok&&seqOk(n);
 }
