@@ -114,11 +114,11 @@ button.sn{border:0;width:100%;text-align:left;cursor:pointer;font-size:16px}
 <script>
 // ===== Einstellungen =====
 // Freischaltung (kein Vorarbeiten):
-// 1) Feste Unterrichtstage vor der Klassenarbeit: ["Datum", höchste Türchen-Nummer].
-// 2) Ab CAL_FROM (Tag der Klassenarbeit) öffnet jedes Türchen am eigenen Kalendertag (Nr. = Tag im Dezember).
-// 3) Am letzten Schultag (22.12.) sind alle Türchen bis zum Finale offen.
-var RELEASE = [["2026-12-03",3],["2026-12-07",7],["2026-12-22",24]];
-var CAL_FROM = "2026-12-10";
+// 1) Türchen Nr. n öffnet am n. Dezember (und bleibt offen, Verpasstes kann nachgeholt werden).
+// 2) Zusätzlich: ["Datum", höchste Türchen-Nummer], hier: am 21.12. öffnen schon 22 und 23.
+// 3) Das Finale (24) öffnet am letzten Schultag, 22.12. (siehe UNLOCK).
+var RELEASE = [["2026-12-21",23]];
+var CAL_FROM = "2026-12-01";
 // Einzelne Türchen erst ab einem Datum öffnen (Finale gemeinsam am letzten Schultag):
 var UNLOCK = {24:"2026-12-22"};
 // Reihenfolge: Ein Türchen öffnet erst, wenn das vorherige gelöst ist (im Prüfmodus egal).
