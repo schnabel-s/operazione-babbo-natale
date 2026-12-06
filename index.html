@@ -429,7 +429,21 @@ function renderPunto(){
  el.innerHTML=h+'<p class="small">Grün = bravo/a (sicher) · gelb = so lala · rot = üben. Nach «Caso riaperto» werden gelöste Fehler nicht mehr gezählt.</p>';
 }
 function $(id){return document.getElementById(id);}
-function norm(s){return s.toLowerCase().replace(/[\s€.,!?;:]|euro/g,"");}
+function norm(s){s=s.toLowerCase();try{s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");}catch(e){}return s.replace(/[\s€.,!?;:\u2019\u0027]|euro/g,"");}
+// Zahl in Buchstaben (0-199), damit bei "Scrivi solo il numero" Ziffern UND Wörter gelten
+function num2it(n){
+ var u=["zero","uno","due","tre","quattro","cinque","sei","sette","otto","nove","dieci","undici","dodici","tredici","quattordici","quindici","sedici","diciassette","diciotto","diciannove"];
+ var t=["","","venti","trenta","quaranta","cinquanta","sessanta","settanta","ottanta","novanta"];
+ if(n<20)return u[n];
+ if(n<100){var d=Math.floor(n/10),r=n%10,w=t[d];if(r===0)return w;if(r===1||r===8)w=w.slice(0,-1);return w+u[r];}
+ if(n<200){var rest=n-100;return "cento"+(rest?(rest<10||rest===8||(rest>=80&&rest<90)?num2it(rest):num2it(rest)):"");}
+ return String(n);
+}
+function okAns(q,val){
+ var v=norm(val),list=q.a.slice();
+ if(/solo il numero/i.test(q.q||"")){q.a.forEach(function(x){if(/^\d+$/.test(x))list.push(num2it(parseInt(x,10)));});}
+ return list.some(function(x){return norm(x)===v;});
+}
 function shuffle(a){return a.sort(function(){return Math.random()-.5;});}
 // ===== Wörterbuch-Tooltip =====
 var tipT;
@@ -534,7 +548,7 @@ function openDoor(n){
     b.onclick=function(){if(i===q.a){b.className="opt ok";good(q);}else{b.className="opt bad";b.disabled=true;wrong(q,i);}};box.appendChild(b);});
   } else if(q.t==="type"){
    box.innerHTML="<p>"+num+gl(q.q)+"</p><input class='ans' id='ans' autocapitalize='off' autocomplete='off' aria-label='risposta'><button class='btn solid' id='ck'>Controlla</button>";
-   $("ck").onclick=function(){var v=norm($("ans").value);if(q.a.some(function(x){return norm(x)===v;}))good(q);else wrong(q,null);};
+   $("ck").onclick=function(){var v=norm($("ans").value);if(okAns(q,$("ans").value))good(q);else wrong(q,null);};
   } else {
    var order=[],pool=q.lines.map(function(l,i){return i;}).sort(function(a,b){return (a*7%5)-(b*7%5)||a-b;});
    (function draw(){
